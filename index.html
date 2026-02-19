@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>APAvan_Calculadora de Laje Maciça</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface2: #1c2330;
+    --border: #30363d;
+    --accent: #e6b84a;
+    --accent2: #4a9eff;
+    --green: #3fb950;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --danger: #f85149;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 20px 40px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(10px);
+  }
+  .logo-icon {
+    width: 42px; height: 42px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    color: #0d1117;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  header h1 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 20px;
+    color: var(--text);
+  }
+  header p { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .badge {
+    margin-left: auto;
+    background: rgba(230,184,74,0.15);
+    border: 1px solid rgba(230,184,74,0.3);
+    color: var(--accent);
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.05em;
+  }
+
+  .app-layout {
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    min-height: calc(100vh - 83px);
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 24px;
+    overflow-y: auto;
+  }
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* CASE SELECTOR */
+  .cases-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 28px;
+  }
+  .case-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .case-btn:hover { border-color: var(--accent); }
+  .case-btn.active {
+    border-color: var(--accent);
+    background: rgba(230,184,74,0.1);
+  }
+  .case-btn svg { display: block; margin: 0 auto 6px; }
+  .case-btn span {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .case-btn.active span { color: var(--accent); }
+
+  /* INPUTS */
+  .input-group { margin-bottom: 16px; }
+  .input-label {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .input-label code {
+    font-family: 'DM Mono', monospace;
+    background: rgba(74,158,255,0.1);
+    color: var(--accent2);
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 11px;
+  }
+  .input-row {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .input-row:focus-within { border-color: var(--accent2); }
+  .input-row input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    padding: 10px 14px;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+  }
+  .input-unit {
+    padding: 10px 12px;
+    background: rgba(255,255,255,0.04);
+    color: var(--muted);
+    font-size: 12px;
+    font-family: 'DM Mono', monospace;
+    border-left: 1px solid var(--border);
+  }
+
+  .calc-btn {
+    width: 100%;
+    padding: 14px;
+    background: var(--accent);
+    color: #0d1117;
+    border: none;
+    border-radius: 10px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.03em;
+    margin-top: 8px;
+  }
+  .calc-btn:hover { background: #f0c86a; transform: translateY(-1px); }
+  .calc-btn:active { transform: translateY(0); }
+
+  /* MAIN CONTENT */
+  .main-content {
+    padding: 32px;
+    overflow-y: auto;
+  }
+
+  /* CASE DESCRIPTION */
+  .case-header {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .case-header svg { flex-shrink: 0; }
+  .case-info h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .case-info p { color: var(--muted); font-size: 13px; line-height: 1.6; }
+
+  /* LAMBDA DISPLAY */
+  .lambda-box {
+    background: rgba(74,158,255,0.08);
+    border: 1px solid rgba(74,158,255,0.25);
+    border-radius: 10px;
+    padding: 14px 20px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .lambda-val {
+    font-family: 'DM Mono', monospace;
+    font-size: 22px;
+    color: var(--accent2);
+    font-weight: 500;
+  }
+  .lambda-label { color: var(--muted); font-size: 13px; }
+  .kx-val { font-family: 'DM Mono', monospace; font-size: 16px; color: var(--accent); }
+  .ky-val { font-family: 'DM Mono', monospace; font-size: 16px; color: var(--green); }
+
+  /* RESULTS GRID */
+  .results-section { margin-bottom: 28px; }
+  .results-section .section-title { margin-bottom: 14px; }
+  .results-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+  }
+  .result-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .result-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+  .result-card.moment::before { background: var(--accent); }
+  .result-card.reaction::before { background: var(--accent2); }
+  .result-card.negative::before { background: var(--danger); }
+  .result-card.deflection::before { background: var(--green); }
+
+  .result-card .symbol {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .result-card .value {
+    font-family: 'DM Mono', monospace;
+    font-size: 20px;
+    font-weight: 500;
+    margin-bottom: 4px;
+  }
+  .result-card.moment .value { color: var(--accent); }
+  .result-card.reaction .value { color: var(--accent2); }
+  .result-card.negative .value { color: var(--danger); }
+  .result-card.deflection .value { color: var(--green); }
+
+  .result-card .unit { font-size: 11px; color: var(--muted); }
+  .result-card .label { font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.4; }
+
+  /* FORMULAS */
+  .formula-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 24px;
+  }
+  .formula-section h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 16px;
+  }
+  .formula-list { display: flex; flex-direction: column; gap: 8px; }
+  .formula-item {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--text);
+    background: var(--surface2);
+    padding: 8px 14px;
+    border-radius: 6px;
+    line-height: 1.5;
+  }
+  .formula-item .coef { color: var(--accent); }
+
+  .no-result {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 300px;
+    color: var(--muted);
+    gap: 12px;
+  }
+  .no-result svg { opacity: 0.3; }
+  .no-result p { font-size: 14px; }
+
+  .wc-formula { 
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* SELECTS */
+  .input-row select {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    padding: 10px 14px;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+  .input-row select option { background: #1c2330; color: var(--text); }
+  .select-arrow {
+    padding: 10px 12px;
+    color: var(--muted);
+    font-size: 10px;
+    pointer-events: none;
+    border-left: 1px solid var(--border);
+  }
+
+  /* ARMADURA CARDS */
+  .result-card.armadura::before { background: #c778dd; }
+  .result-card.armadura .value { color: #c778dd; }
+  .result-card.armadura-min::before { background: #79c0ff; }
+  .result-card.armadura-min .value { color: #79c0ff; }
+  .result-card.espacamento::before { background: #56d364; }
+  .result-card.espacamento .value { color: #56d364; }
+
+  /* ARMADURA SECTION BANNER */
+  .armadura-banner {
+    background: rgba(199,120,221,0.08);
+    border: 1px solid rgba(199,120,221,0.25);
+    border-radius: 10px;
+    padding: 14px 20px;
+    margin-bottom: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    align-items: center;
+  }
+  .armadura-banner .ab-item { }
+  .armadura-banner .ab-label { font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+  .armadura-banner .ab-val { font-family: 'DM Mono', monospace; font-size: 15px; color: #c778dd; }
+  .armadura-warn {
+    background: rgba(248,81,73,0.1);
+    border: 1px solid rgba(248,81,73,0.3);
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-size: 12px;
+    color: var(--danger);
+    margin-bottom: 14px;
+    font-family: 'DM Mono', monospace;
+  }
+  .armadura-ok {
+    background: rgba(63,185,80,0.1);
+    border: 1px solid rgba(63,185,80,0.3);
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-size: 12px;
+    color: var(--green);
+    margin-bottom: 14px;
+    font-family: 'DM Mono', monospace;
+  }
+  .arm-subsection {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #c778dd;
+    margin: 16px 0 10px;
+    opacity: 0.8;
+  }
+
+  @media (max-width: 768px) {
+    .app-layout { grid-template-columns: 1fr; }
+    .sidebar { border-right: none; border-bottom: 1px solid var(--border); }
+    .main-content { padding: 20px; }
+    header { padding: 16px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-icon">LM</div>
+  <div>
+    <h1>APavan_Calculadora de Laje Maciça</h1>
+    <p>Método da Teoria das Grelhas — Apoios Rígidos</p>
+  </div>
+  <span class="badge">NBR 6118</span>
+</header>
+
+<div class="app-layout">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="section-title">Condições de Contorno</div>
+    <div class="cases-grid" id="casesGrid"></div>
+
+    <div class="section-title">Dados da Laje</div>
+
+    <div class="input-group">
+      <div class="input-label">Vão menor <code>lₓ</code></div>
+      <div class="input-row">
+        <input type="number" id="lx" value="4.00" step="0.01" min="0.1">
+        <span class="input-unit">m</span>
+      </div>
+    </div>
+
+    <div class="input-group">
+      <div class="input-label">Vão maior <code>lᵧ</code></div>
+      <div class="input-row">
+        <input type="number" id="ly" value="5.00" step="0.01" min="0.1">
+        <span class="input-unit">m</span>
+      </div>
+    </div>
+
+    <div class="input-group">
+      <div class="input-label">Carga distribuída <code>p</code></div>
+      <div class="input-row">
+        <input type="number" id="p" value="7.00" step="0.01" min="0">
+        <span class="input-unit">kN/m²</span>
+      </div>
+    </div>
+
+    <div class="input-group">
+      <div class="input-label">Espessura da laje <code>h</code></div>
+      <div class="input-row">
+        <input type="number" id="h" value="0.12" step="0.01" min="0.05">
+        <span class="input-unit">m</span>
+      </div>
+    </div>
+
+    <div class="input-group">
+      <div class="input-label">Módulo de elasticidade <code>Ecs</code></div>
+      <div class="input-row">
+        <input type="number" id="Ecs" value="30000" step="1000" min="1000">
+        <span class="input-unit">MPa</span>
+      </div>
+    </div>
+
+    <div class="section-title" style="margin-top:20px">Dimensionamento da Armadura</div>
+
+    <div class="input-group">
+      <div class="input-label">Resistência do concreto <code>fck</code></div>
+      <div class="input-row">
+        <select id="fck">
+          <option value="20">20 MPa — C20</option>
+          <option value="25" selected>25 MPa — C25</option>
+          <option value="30">30 MPa — C30</option>
+          <option value="35">35 MPa — C35</option>
+          <option value="40">40 MPa — C40</option>
+          <option value="45">45 MPa — C45</option>
+          <option value="50">50 MPa — C50</option>
+        </select>
+        <span class="select-arrow">▼</span>
+      </div>
+    </div>
+
+    <div class="input-group">
+      <div class="input-label">Tipo de aço</div>
+      <div class="input-row">
+        <select id="tipoAco">
+          <option value="CA50" selected>CA-50 (fyk = 500 MPa)</option>
+          <option value="CA60">CA-60 (fyk = 600 MPa)</option>
+        </select>
+        <span class="select-arrow">▼</span>
+      </div>
+    </div>
+
+    <div class="input-group">
+      <div class="input-label">Classe de agressividade</div>
+      <div class="input-row">
+        <select id="classeAgressividade">
+          <option value="I" selected>Classe I — c = 2,0 cm</option>
+          <option value="II">Classe II — c = 2,5 cm</option>
+          <option value="III">Classe III — c = 3,5 cm</option>
+          <option value="IV">Classe IV — c = 4,5 cm</option>
+        </select>
+        <span class="select-arrow">▼</span>
+      </div>
+    </div>
+
+    <div class="input-group">
+      <div class="input-label">Diâmetro das barras <code>φ</code></div>
+      <div class="input-row">
+        <select id="phiBar">
+          <option value="5" selected>φ 5,0 mm</option>
+          <option value="6.3">φ 6,3 mm</option>
+          <option value="8">φ 8,0 mm</option>
+          <option value="10">φ 10,0 mm</option>
+          <option value="12.5">φ 12,5 mm</option>
+          <option value="16">φ 16,0 mm</option>
+          <option value="20">φ 20,0 mm</option>
+          <option value="25">φ 25,0 mm</option>
+        </select>
+        <span class="select-arrow">▼</span>
+      </div>
+    </div>
+
+    <button class="calc-btn" onclick="calculate()">⚡ Calcular</button>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main-content" id="mainContent">
+    <div class="no-result">
+      <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+        <rect x="8" y="8" width="48" height="48" rx="4" stroke="#8b949e" stroke-width="2"/>
+        <line x1="8" y1="32" x2="56" y2="32" stroke="#8b949e" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <line x1="32" y1="8" x2="32" y2="56" stroke="#8b949e" stroke-width="1.5" stroke-dasharray="4 3"/>
+      </svg>
+      <p>Selecione um caso e clique em Calcular</p>
+    </div>
+  </div>
+</div>
+
+<script>
+const CASES = [
+  {
+    id: 1,
+    name: 'Caso 1',
+    desc: 'Simplesmente apoiada nos quatro lados',
+    edges: [0,0,0,0],
+    kx: λ => Math.pow(λ,4) / (1 + Math.pow(λ,4)),
+    wc: kx => 5*kx/384,
+    mx: kx => kx/8,
+    my: (kx,ky,λ) => ky*λ*λ/8,
+    rx: (kx,ky,λ) => ky*λ/2,
+    ry: (kx) => kx/2
+  },
+  {
+    id: 2,
+    name: 'Caso 2',
+    desc: 'Engastada nos lados lₓ; apoiada nos lados lᵧ',
+    edges: [1,1,0,0],
+    kx: λ => 5*Math.pow(λ,4) / (2 + 5*Math.pow(λ,4)),
+    wc: kx => 2*kx/384,
+    mx: kx => kx/14.22,
+    my: (kx,ky,λ) => ky*λ*λ/8,
+    mxe: kx => -kx/8,
+    rx: (kx,ky,λ) => ky*λ/2,
+    ry: kx => 3*kx/8,
+    rye: kx => 5*kx/8
+  },
+  {
+    id: 3,
+    name: 'Caso 3',
+    desc: 'Engastada nos lados lᵧ; apoiada nos lados lₓ',
+    edges: [0,0,1,1],
+    kx: λ => 5*Math.pow(λ,4) / (1 + 5*Math.pow(λ,4)),
+    wc: kx => kx/384,
+    mx: kx => kx/24,
+    my: (kx,ky,λ) => ky*λ*λ/8,
+    mxe: kx => -kx/12,
+    rx: (kx,ky,λ) => ky*λ/2,
+    ry: kx => kx/2
+  },
+  {
+    id: 4,
+    name: 'Caso 4',
+    desc: 'Engastada nos quatro lados',
+    edges: [1,1,1,1],
+    kx: λ => Math.pow(λ,4) / (1 + Math.pow(λ,4)),
+    wc: kx => 2*kx/384,
+    mx: kx => kx/14.22,
+    my: (kx,ky,λ) => ky*λ*λ/14.22,
+    mxe: kx => -kx/8,
+    mye: (kx,ky,λ) => -ky*λ*λ/8,
+    rx: (kx,ky,λ) => 3*ky*λ/8,
+    rxe: (kx,ky,λ) => 5*ky*λ/8,
+    ry: kx => 3*kx/8,
+    rye: kx => 5*kx/8
+  },
+  {
+    id: 5,
+    name: 'Caso 5',
+    desc: 'Engastada em 3 lados; apoiada em 1 lado lₓ',
+    edges: [1,0,1,1],
+    kx: λ => 2*Math.pow(λ,4) / (1 + 2*Math.pow(λ,4)),
+    wc: kx => kx/384,
+    mx: kx => kx/24,
+    my: (kx,ky,λ) => ky*λ*λ/14.22,
+    mxe: kx => -kx/12,
+    mye: (kx,ky,λ) => -ky*λ*λ/8,
+    rx: (kx,ky,λ) => 3*ky*λ/8,
+    rxe: (kx,ky,λ) => 5*ky*λ/8,
+    ry: kx => kx/2
+  },
+  {
+    id: 6,
+    name: 'Caso 6',
+    desc: 'Engastada nos dois lados lₓ opostos',
+    edges: [0,0,1,1],
+    kx: λ => Math.pow(λ,4) / (1 + Math.pow(λ,4)),
+    wc: kx => kx/384,
+    mx: kx => kx/24,
+    my: (kx,ky,λ) => ky*λ*λ/24,
+    mxe: kx => -kx/12,
+    mye: (kx,ky,λ) => -ky*λ*λ/12,
+    rx: (kx,ky,λ) => ky*λ/2,
+    ry: kx => kx/2
+  }
+];
+
+let selectedCase = 1;
+
+function drawSlab(edges) {
+  // edges = [top, bottom, left, right] 0=apoio, 1=engaste
+  const size = 54;
+  const strokeW = 2.5;
+  const engW = 5;
+  const colors = { apoio: '#4a9eff', engaste: '#e6b84a' };
+  
+  function edgeLine(x1,y1,x2,y2,type) {
+    if(type===1) {
+      return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${colors.engaste}" stroke-width="${engW}" stroke-linecap="round"/>`;
+    }
+    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${colors.apoio}" stroke-width="${strokeW}" stroke-dasharray="4 2"/>`;
+  }
+  const p = 8;
+  const s = size - p*2;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+    <rect x="${p}" y="${p}" width="${s}" height="${s}" fill="rgba(74,158,255,0.06)" stroke="none"/>
+    ${edgeLine(p,p,p+s,p,edges[0])}
+    ${edgeLine(p,p+s,p+s,p+s,edges[1])}
+    ${edgeLine(p,p,p,p+s,edges[2])}
+    ${edgeLine(p+s,p,p+s,p+s,edges[3])}
+  </svg>`;
+}
+
+function renderCases() {
+  const grid = document.getElementById('casesGrid');
+  grid.innerHTML = CASES.map(c => `
+    <button class="case-btn ${c.id===selectedCase?'active':''}" onclick="selectCase(${c.id})">
+      ${drawSlab(c.edges)}
+      <span>${c.name}</span>
+    </button>
+  `).join('');
+}
+
+function selectCase(id) {
+  selectedCase = id;
+  renderCases();
+}
+
+function fmt(v, decimals=3) {
+  return isNaN(v) ? '—' : v.toFixed(decimals);
+}
+
+function calculate() {
+  const lx = parseFloat(document.getElementById('lx').value);
+  const ly = parseFloat(document.getElementById('ly').value);
+  const p = parseFloat(document.getElementById('p').value);
+  const h = parseFloat(document.getElementById('h').value);
+  const Ecs = parseFloat(document.getElementById('Ecs').value) * 1000; // kN/m²
+
+  if (!lx || !ly || !p) return;
+
+  // Peso próprio da laje: γ × h (densidade do concreto = 25 kN/m³)
+  const pp = 25 * h;
+  const pTotal = p + pp;
+
+  // Garantir λ = ly/lx >= 1
+  const λ = Math.max(ly,lx) / Math.min(ly,lx);
+  const lxUsed = Math.min(lx,ly);
+  const lyUsed = Math.max(lx,ly);
+
+  const v = 0.2; // Poisson do concreto
+  const D = Ecs * Math.pow(h,3) / (12 * (1 - v*v)); // kN.m
+
+  const caso = CASES.find(c => c.id === selectedCase);
+  const kx = caso.kx(λ);
+  const ky = 1 - kx;
+
+  const wc_coef = caso.wc(kx);
+  const W = wc_coef * pTotal * Math.pow(lxUsed,4) / D * 100; // cm
+
+  const mx_c = caso.mx ? caso.mx(kx) : null;
+  const my_c = caso.my ? caso.my(kx,ky,λ) : null;
+  const mxe_c = caso.mxe ? caso.mxe(kx) : null;
+  const mye_c = caso.mye ? caso.mye(kx,ky,λ) : null;
+  const rx_c = caso.rx ? caso.rx(kx,ky,λ) : null;
+  const rxe_c = caso.rxe ? caso.rxe(kx,ky,λ) : null;
+  const ry_c = caso.ry ? caso.ry(kx) : null;
+  const rye_c = caso.rye ? caso.rye(kx) : null;
+
+  const Mx = mx_c !== null ? mx_c * pTotal * lxUsed*lxUsed : null;
+  const My = my_c !== null ? my_c * pTotal * lxUsed*lxUsed : null;
+  const Mxe = mxe_c !== null ? mxe_c * pTotal * lxUsed*lxUsed : null;
+  const Mye = mye_c !== null ? mye_c * pTotal * lxUsed*lxUsed : null;
+  const Rx = rx_c !== null ? rx_c * pTotal * lxUsed : null;
+  const Rxe = rxe_c !== null ? rxe_c * pTotal * lxUsed : null;
+  const Ry = ry_c !== null ? ry_c * pTotal * lxUsed : null;
+  const Rye = rye_c !== null ? rye_c * pTotal * lxUsed : null;
+
+  let html = `
+    <div class="case-header">
+      ${drawSlab(caso.edges).replace('width="54"','width="80"').replace('height="54"','height="80"').replace('viewBox="0 0 54 54"','viewBox="0 0 54 54"')}
+      <div class="case-info">
+        <h2>${caso.name} — ${caso.desc}</h2>
+        <p>lₓ = ${lxUsed.toFixed(2)} m &nbsp;|&nbsp; lᵧ = ${lyUsed.toFixed(2)} m &nbsp;|&nbsp; p = ${p.toFixed(2)} kN/m² &nbsp;|&nbsp; h = ${(h*100).toFixed(0)} cm</p>
+        <p style="margin-top:6px;font-size:12px;color:var(--accent)">PP = 25 × ${h.toFixed(2)} = ${pp.toFixed(2)} kN/m² &nbsp;|&nbsp; p<sub>total</sub> = ${p.toFixed(2)} + ${pp.toFixed(2)} = <strong>${pTotal.toFixed(2)} kN/m²</strong></p>
+      </div>
+    </div>
+
+    <div class="lambda-box">
+      <div>
+        <div class="lambda-label">Relação de vãos</div>
+        <div class="lambda-val">λ = ${fmt(λ)}</div>
+      </div>
+      <div style="width:1px;height:40px;background:var(--border)"></div>
+      <div>
+        <div class="lambda-label">Coef. kₓ</div>
+        <div class="kx-val">${fmt(kx,4)}</div>
+      </div>
+      <div>
+        <div class="lambda-label">Coef. kᵧ</div>
+        <div class="ky-val">${fmt(ky,4)}</div>
+      </div>
+      <div style="margin-left:auto">
+        <div class="lambda-label">Rigidez à flexão D</div>
+        <div style="font-family:'DM Mono',monospace;font-size:14px;color:var(--muted)">${(D/1000).toFixed(1)} MN.m</div>
+      </div>
+    </div>
+  `;
+
+  // MOMENTOS POSITIVOS
+  html += `<div class="results-section">
+    <div class="section-title">Momentos Fletores Positivos — Centro da Laje</div>
+    <div class="results-grid">`;
+  if (Mx !== null) html += card('moment','Mₓ',fmt(Mx),'kN.m/m',`mₓ = ${fmt(mx_c,4)} &nbsp;→&nbsp; Mₓ = mₓ·p·lₓ²`);
+  if (My !== null) html += card('moment','Mᵧ',fmt(My),'kN.m/m',`mᵧ = ${fmt(my_c,4)} &nbsp;→&nbsp; Mᵧ = mᵧ·p·lₓ²`);
+  html += `</div></div>`;
+
+  // MOMENTOS NEGATIVOS
+  if (Mxe !== null || Mye !== null) {
+    html += `<div class="results-section">
+      <div class="section-title">Momentos Fletores Negativos — Bordos Engastados</div>
+      <div class="results-grid">`;
+    if (Mxe !== null) html += card('negative','Mₓₑ',fmt(Mxe),'kN.m/m',`mₓₑ = ${fmt(mxe_c,4)} &nbsp;→&nbsp; Mₓₑ = mₓₑ·p·lₓ²`);
+    if (Mye !== null) html += card('negative','Mᵧₑ',fmt(Mye),'kN.m/m',`mᵧₑ = ${fmt(mye_c,4)} &nbsp;→&nbsp; Mᵧₑ = mᵧₑ·p·lₓ²`);
+    html += `</div></div>`;
+  }
+
+  // REAÇÕES
+  html += `<div class="results-section">
+    <div class="section-title">Reações de Apoio nas Vigas de Borda</div>
+    <div class="results-grid">`;
+  if (Rx !== null) html += card('reaction','Rₓ',fmt(Rx),'kN/m',`rₓ = ${fmt(rx_c,4)} &nbsp;→&nbsp; Rₓ = rₓ·p·lₓ (lados lᵧ)`);
+  if (Rxe !== null) html += card('reaction','Rₓₑ',fmt(Rxe),'kN/m',`rₓₑ = ${fmt(rxe_c,4)} &nbsp;→&nbsp; Rₓₑ = rₓₑ·p·lₓ (engaste)`);
+  if (Ry !== null) html += card('reaction','Rᵧ',fmt(Ry),'kN/m',`rᵧ = ${fmt(ry_c,4)} &nbsp;→&nbsp; Rᵧ = rᵧ·p·lₓ (lados lₓ)`);
+  if (Rye !== null) html += card('reaction','Rᵧₑ',fmt(Rye),'kN/m',`rᵧₑ = ${fmt(rye_c,4)} &nbsp;→&nbsp; Rᵧₑ = rᵧₑ·p·lₓ (engaste)`);
+  html += `</div></div>`;
+
+  // FLECHA
+  html += `<div class="results-section">
+    <div class="section-title">Flecha Máxima no Centro da Laje</div>
+    <div class="results-grid">`;
+  html += card('deflection','W',fmt(W),'cm',`wc = ${fmt(wc_coef,5)} &nbsp;→&nbsp; W = wc·p·lₓ⁴/D`);
+  html += `</div></div>`;
+
+  // QUADRO DE COEFICIENTES
+  html += `
+    <div class="formula-section">
+      <h3>Coeficientes Adimensionais Calculados</h3>
+      <div class="formula-list">
+        <div class="formula-item">λ = lᵧ/lₓ = <span class="coef">${fmt(λ)}</span> &nbsp;|&nbsp; kₓ = <span class="coef">${fmt(kx,5)}</span> &nbsp;|&nbsp; kᵧ = 1 − kₓ = <span class="coef">${fmt(ky,5)}</span></div>
+        ${mx_c!==null?`<div class="formula-item">mₓ = kₓ/8 = <span class="coef">${fmt(mx_c,5)}</span> &nbsp;→&nbsp; Mₓ = mₓ · p · lₓ² = <span class="coef">${fmt(Mx)} kN.m/m</span></div>`:''}
+        ${my_c!==null?`<div class="formula-item">mᵧ = kᵧ·λ²/8 = <span class="coef">${fmt(my_c,5)}</span> &nbsp;→&nbsp; Mᵧ = mᵧ · p · lₓ² = <span class="coef">${fmt(My)} kN.m/m</span></div>`:''}
+        ${mxe_c!==null?`<div class="formula-item">mₓₑ = −kₓ/12 = <span class="coef">${fmt(mxe_c,5)}</span> &nbsp;→&nbsp; Mₓₑ = <span class="coef">${fmt(Mxe)} kN.m/m</span></div>`:''}
+        ${mye_c!==null?`<div class="formula-item">mᵧₑ = −kᵧ·λ²/8 = <span class="coef">${fmt(mye_c,5)}</span> &nbsp;→&nbsp; Mᵧₑ = <span class="coef">${fmt(Mye)} kN.m/m</span></div>`:''}
+        <div class="formula-item">D = Ecs·h³/[12(1−ν²)] = <span class="coef">${(D).toFixed(0)} kN.m</span> &nbsp;(ν = 0,20)</div>
+        <div class="formula-item">wc = 5·kₓ/384 = <span class="coef">${fmt(wc_coef,6)}</span> &nbsp;→&nbsp; W = <span class="coef">${fmt(W)} cm</span></div>
+      </div>
+    </div>
+  `;
+
+  // ── ACRÉSCIMO: Cálculo de Armadura de Flexão ──────────────────────────────
+  const fck       = parseFloat(document.getElementById('fck').value);          // MPa
+  const tipoAco   = document.getElementById('tipoAco').value;                  // CA50|CA60
+  const classeAgr = document.getElementById('classeAgressividade').value;      // I..IV
+  const phiMM     = parseFloat(document.getElementById('phiBar').value);       // mm
+
+  // Cobrimento nominal (Tabela 4.5.1)
+  const cobNominal = { I: 2.0, II: 2.5, III: 3.5, IV: 4.5 }[classeAgr];      // cm
+
+  // Altura útil: d = h - φ - c  (eq. 4.4.1), h em cm
+  const hCm  = h * 100;
+  const phiCm = phiMM / 10;
+  const d_cm = hCm - phiCm - cobNominal;                                       // cm
+  const d_m  = d_cm / 100;                                                     // m
+
+  // Resistências de cálculo (kN/m²)
+  const gammac = 1.4;
+  const gammas = 1.15;
+  const fyk    = tipoAco === 'CA50' ? 500 : 600;                               // MPa
+  const fcd_MPa = fck / gammac;
+  const fyd_MPa = fyk / gammas;
+  const fcd_kNm2 = fcd_MPa * 1000;                                             // kN/m²
+  const fyd_kNm2 = fyd_MPa * 1000;                                             // kN/m²
+
+  // Taxa mínima de armadura ρmin (Tabela 4.4.1) — %
+  const rhoTable = {
+    CA50: { 20:0.15, 25:0.15, 30:0.15, 35:0.19, 40:0.21, 45:0.23, 50:0.25 },
+    CA60: { 20:0.15, 25:0.15, 30:0.15, 35:0.16, 40:0.18, 45:0.19, 50:0.20 }
+  };
+  const rhoMin = rhoTable[tipoAco][fck] / 100;                                 // adimensional
+  const AsMin  = rhoMin * 100 * hCm;                                           // cm²/m  (eq. 4.4.4)
+
+  // γf = 1,4 para obter Md = γf × Mk
+  const gammaf = 1.4;
+
+  // Área da seção transversal de uma barra  As1 = π·φ²/4  (cm²)
+  const As1 = Math.PI * phiCm * phiCm / 4;
+
+  // Espaçamento máximo permitido (s_max = min(20 cm, 2h))
+  const sMax = Math.min(20, 2 * hCm);
+
+  // Função auxiliar: calcula As adotado (≥ As,min) e espaçamento
+  function dimensionar(Mk_kNm) {
+    if (Mk_kNm === null) return null;
+    const Md = Math.abs(Mk_kNm) * gammaf;
+    const res = calcArmadura(Md, d_m, fcd_kNm2, fyd_kNm2);
+    if (!res || res.erro) return { erro: res ? res.erro : 'Erro', Md };
+    const AsCalc   = res.As_cm2m;
+    const AsAdot   = Math.max(AsCalc, AsMin);
+    const governa  = AsCalc >= AsMin ? 'calculada' : 'mínima';
+    const sCalc    = 100 * As1 / AsAdot;                                       // cm
+    const sAdot    = Math.min(sCalc, sMax);
+    return { ...res, Md, AsCalc, AsAdot, governa, sCalc, sAdot, sMax };
+  }
+
+  const armMx  = dimensionar(Mx);
+  const armMy  = dimensionar(My);
+  const armMxe = dimensionar(Mxe);
+  const armMye = dimensionar(Mye);
+
+  // Constrói HTML da seção de armadura
+  html += `
+    <div class="results-section">
+      <div class="section-title">Dimensionamento das Armaduras de Flexão — NBR 6118</div>
+
+      <div class="armadura-banner">
+        <div class="ab-item"><div class="ab-label">Altura útil d</div><div class="ab-val">${d_cm.toFixed(1)} cm</div></div>
+        <div class="ab-item"><div class="ab-label">Cobrimento c</div><div class="ab-val">${cobNominal.toFixed(1)} cm (Classe ${classeAgr})</div></div>
+        <div class="ab-item"><div class="ab-label">fcd</div><div class="ab-val">${fcd_MPa.toFixed(1)} MPa</div></div>
+        <div class="ab-item"><div class="ab-label">fyd</div><div class="ab-val">${fyd_MPa.toFixed(1)} MPa</div></div>
+        <div class="ab-item"><div class="ab-label">ρ<sub>min</sub></div><div class="ab-val">${(rhoMin*100).toFixed(2)} %</div></div>
+        <div class="ab-item"><div class="ab-label">As,min</div><div class="ab-val">${AsMin.toFixed(2)} cm²/m</div></div>
+        <div class="ab-item"><div class="ab-label">s<sub>max</sub></div><div class="ab-val">${sMax.toFixed(0)} cm</div></div>
+        <div class="ab-item"><div class="ab-label">φ barra / As1</div><div class="ab-val">${phiMM} mm / ${As1.toFixed(3)} cm²</div></div>
+      </div>
+  `;
+
+  function armCard(label, res, isNeg) {
+    if (!res) return '';
+    if (res.erro) return `<div class="armadura-warn">⚠ ${label}: ${res.erro} — Md = ${res.Md.toFixed(3)} kN.m/m</div>`;
+    const cor = isNeg ? 'armadura' : 'armadura';
+    const statusClass = res.governa === 'mínima' ? 'armadura-ok' : '';
+    const statusMsg   = res.governa === 'mínima'
+      ? `✔ Governa armadura mínima (Ascalc = ${res.AsCalc.toFixed(2)} cm²/m &lt; As,min)`
+      : `✔ Governa armadura calculada`;
+    const sStr = res.sAdot < res.sCalc
+      ? `${res.sCalc.toFixed(1)} cm → adotado s = <strong>${res.sAdot.toFixed(0)} cm</strong> (limitado por s<sub>max</sub>)`
+      : `<strong>${res.sAdot.toFixed(1)} cm</strong>`;
+    return `
+      <div class="arm-subsection">${label} — Md = ${res.Md.toFixed(3)} kN.m/m</div>
+      <div class="${statusClass || 'armadura-ok'}">${statusMsg}</div>
+      <div class="results-grid" style="margin-bottom:12px">
+        ${card('armadura','μ', res.mu.toFixed(4),'—',`μ = Md / (d²·fcd)`)}
+        ${card('armadura','ξ', res.xi.toFixed(4),'—',`ξ = (1−√(1−2μ)) / 0,8`)}
+        ${card('armadura','z', (res.z*100).toFixed(2),'cm',`z = d·(1 − 0,4·ξ)`)}
+        ${card('armadura','As calc', res.AsCalc.toFixed(2),'cm²/m',`As = Md / (fyd·z)`)}
+        ${card('armadura-min','As adot', res.AsAdot.toFixed(2),'cm²/m',`max(As calc, As,min)`)}
+        ${card('espacamento','s', sStr,'cm',`s = 100·As1 / As adot`)}
+      </div>
+      <div class="formula-section" style="margin-bottom:0">
+        <div class="formula-list">
+          <div class="formula-item">Md = γ<sub>f</sub>·Mk = 1,4 × ${(res.Md/gammaf).toFixed(3)} = <span class="coef">${res.Md.toFixed(3)} kN.m/m</span></div>
+          <div class="formula-item">μ = ${res.Md.toFixed(3)} / (${d_cm.toFixed(1)}² cm² × ${fcd_MPa.toFixed(1)} MPa) = <span class="coef">${res.mu.toFixed(5)}</span></div>
+          <div class="formula-item">ξ = (1 − √(1 − 2×${res.mu.toFixed(5)})) / 0,8 = <span class="coef">${res.xi.toFixed(5)}</span></div>
+          <div class="formula-item">z = ${d_cm.toFixed(1)} × (1 − 0,4×${res.xi.toFixed(5)}) = <span class="coef">${(res.z*100).toFixed(3)} cm</span></div>
+          <div class="formula-item">As = ${res.Md.toFixed(3)} / (${fyd_MPa.toFixed(1)} × ${(res.z*100).toFixed(3)} cm) = <span class="coef">${res.AsCalc.toFixed(3)} cm²/m</span></div>
+          <div class="formula-item">Especificação: <span class="coef">φ ${phiMM}c${res.sAdot.toFixed(0)}</span> &nbsp;→&nbsp; As fornecida = ${(100*As1/res.sAdot).toFixed(2)} cm²/m</div>
+        </div>
+      </div>`;
+  }
+
+  html += armCard('Mₓ — Positivo direção x', armMx, false);
+  html += armCard('Mᵧ — Positivo direção y', armMy, false);
+  html += armCard('Mₓₑ — Negativo bordo engastado x', armMxe, true);
+  html += armCard('Mᵧₑ — Negativo bordo engastado y', armMye, true);
+
+  html += `</div>`;
+  // ── FIM ACRÉSCIMO ──────────────────────────────────────────────────────────
+
+  document.getElementById('mainContent').innerHTML = html;
+} // fecha calculate()
+
+function calcArmadura(Md_kNm, d_m, fcd_kNm2, fyd_kNm2) {
+  // Md em kN.m/m, d em m, fcd e fyd em kN/m²
+  // b = 1 m (faixa unitária)
+  if (!Md_kNm || Md_kNm <= 0) return null;
+  const Md = Math.abs(Md_kNm);
+  const mu = Md / (d_m * d_m * fcd_kNm2);
+  if (mu >= 0.5) return { erro: 'μ ≥ 0,5 — seção insuficiente!' };
+  // λ = 0,8 para fck ≤ 50 MPa
+  const xi = (1 - Math.sqrt(1 - 2 * mu)) / 0.8;
+  const z = d_m * (1 - 0.4 * xi);      // braço de alavanca (m)
+  const As = Md / (fyd_kNm2 * z);       // m²/m
+  const As_cm2m = As * 10000;            // cm²/m
+  return { mu, xi, z, As_cm2m };
+}
+// ─────────────────────────────────────────────────────────────────────────────
+
+function card(type, symbol, value, unit, label) {
+  return `<div class="result-card ${type}">
+    <div class="symbol">${symbol}</div>
+    <div class="value">${value}</div>
+    <div class="unit">${unit}</div>
+    <div class="label">${label}</div>
+  </div>`;
+}
+
+renderCases();
+</script>
+</body>
+</html>
